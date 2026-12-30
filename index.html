@@ -1,0 +1,33 @@
+<!doctype html><html lang="ur" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>استاذ | نحو کی مشق</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f6f5ee;color:#153f38;font:18px/1.9 "Noto Naskh Arabic","Geeza Pro",serif}main{width:min(92%,780px);margin:auto;padding:20px 0}header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}strong{font:800 24px system-ui;letter-spacing:3px}small,footer{font-size:15px;color:#547067}header{border-bottom:1px solid #cfd9ce;padding-bottom:14px}h1{font-size:30px;margin:14px 0 6px}button{cursor:pointer;font:inherit;color:inherit;background:white;border:1px solid #ccd9ce;border-radius:12px;padding:6px 15px}button:hover,button[aria-pressed=true]{background:#125748;color:white}nav button{flex:1;padding:6px 2px}article,section{border:1px solid #e1e3d9;border-radius:21px;background:white;padding:20px;margin:16px 0}article{background:#103e37;color:white;text-align:center;background-image:radial-gradient(circle at 5% 0,#225e51,transparent 50%)}article small{color:#b6dbcc}#words{margin:14px 0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#words button{background:#ffffff0d;border:1px solid #ffffff45;color:white;font-size:clamp(26px,6vw,38px);padding:3px 13px}#words button[aria-pressed=true]{background:#f5d895;color:#153f38}#meaning{font-size:21px}p{margin:6px 0}#detail{margin-top:14px;border-radius:13px;padding:14px;background:#eff5ef}#result{font-weight:bold;color:#176858}#options{display:flex;gap:7px;flex-wrap:wrap}footer{padding:0 3px}label{cursor:pointer}input{accent-color:#135c49}#next{background:#145e50;color:white}button:focus-visible{outline:3px solid #da9022}
+</style>
+<main><header><strong>USTAZ</strong><small>معینی میڈیا  /  تعلیمی نمونہ</small></header>
+<div class="row"><h1>نحو کی پہلی مشق</h1><small id="score"></small></div>
+<nav id="lessons"></nav>
+<article><small>تحقیق دیکھنے کے لیے کسی لفظ کو چھوئیں</small><div id="words" lang="ar"></div><div id="meaning"></div></article>
+<section><div class="row"><b>لفظ کی تحقیق</b><label><input type="checkbox" id="marks" checked> اعراب دکھائیں</label></div><div id="detail" aria-live="polite"></div></section>
+<section><b>خود حل کریں</b><p id="question"></p><div id="options" lang="ar"></div><p id="result" role="status"></p><button hidden id="next">اگلی مشق ←</button></section>
+<footer><span>درجہ اولیٰ · مشقی مثالیں</span><button id="reset">دوبارہ شروع کریں</button></footer></main>
+<script>
+const data=[
+['فاعل','زید نے سبق لکھا۔','کس لفظ سے معلوم ہوا کہ لکھنے والا کون ہے؟',1,'زید نے لکھنے کا کام کیا، اس لیے زید فاعل ہے۔',
+[['كَتَبَ','اس نے لکھا','فعل ماضی، معروف، واحد مذکر غائب، مبنی بر فتح۔','ک ت ب، کَتَبَ یَکْتُبُ'],['زَيْدٌ','زید','فاعل مرفوع ہے۔ علامت رفع ضمہ ہے۔','اسم علم، واحد مذکر'],['الدَّرْسَ','سبق','مفعول بہ منصوب ہے۔ علامت نصب فتحہ ہے۔','د ر س، اسم مفرد معرف باللام']]],
+['مفعول بہ','طالب علم نے کتاب پڑھی۔','طالب علم نے کیا پڑھا؟ مفعول بہ چنیں۔',2,'پڑھنے کا عمل کتاب پر واقع ہوا، اس لیے کتاب مفعول بہ ہے۔',
+[['قَرَأَ','اس نے پڑھا','فعل ماضی، معروف، واحد مذکر غائب، مبنی بر فتح۔','ق ر أ، قَرَأَ يَقْرَأُ'],['الطَّالِبُ','طالب علم','فاعل مرفوع ہے۔ علامت رفع ضمہ ہے۔','ط ل ب، اسم فاعل، وزن فاعل'],['الْكِتَابَ','کتاب','مفعول بہ منصوب ہے۔ علامت نصب فتحہ ہے۔','ک ت ب، اسم مفرد، وزن فِعال']]],
+['حال','زید سوار ہو کر آیا۔','کون سا لفظ آنے کے وقت زید کی حالت بتاتا ہے؟',2,'راکباً زید کی حالت بتاتا ہے، اس لیے حال منصوب ہے۔',
+[['جَاءَ','وہ آیا','فعل ماضی، معروف، واحد مذکر غائب، مبنی بر فتح۔','ج ي ء، جَاءَ يَجِيءُ'],['زَيْدٌ','زید','فاعل مرفوع ہے اور یہی صاحب حال ہے۔','اسم علم، واحد مذکر'],['رَاكِبًا','سوار ہو کر','حال منصوب ہے۔ علامت نصب فتحہ ہے۔','ر ک ب، اسم فاعل، وزن فاعل']]]];
+const el=id=>document.getElementById(id);let i=0,w=0,done=new Set();
+function buttons(id,items,active,fn){el(id).replaceChildren(...items.map((s,j)=>{let b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed',j===active);b.onclick=()=>fn(j);return b}))}
+function draw(){let [title,meaning,q,key,reason,words]=data[i];
+let names=words.map(a=>el('marks').checked?a[0]:a[0].replace(/[ً-ْ]/g,''));
+buttons('lessons',data.map(a=>a[0]),i,j=>{i=j;w=0;draw()});
+buttons('words',names,w,j=>{w=j;draw()});
+el('detail').innerHTML='<b>'+names[w]+' — '+words[w][1]+'</b><p>'+words[w][2]+'</p><small>'+words[w][3]+'</small>';
+el('meaning').textContent=meaning;el('question').textContent=q;
+buttons('options',names,done.has(i)?key:-1,j=>{if(j===key){done.add(i);draw()}else{el('result').textContent='دوبارہ کوشش کریں۔ '+names[j]+' کا مطلب ہے «'+words[j][1]+'»۔'}});
+el('score').textContent=done.size+' از 3 مشقیں مکمل';
+el('result').textContent=done.has(i)?'بالکل درست! '+reason+(done.size===3?' تمام مشقیں مکمل ہوگئیں۔':''):'';
+el('next').hidden=!done.has(i)||done.size===3}
+el('marks').onchange=draw;el('next').onclick=()=>{i=data.findIndex((_,j)=>!done.has(j));w=0;draw()};el('reset').onclick=()=>{done.clear();i=w=0;draw()};draw()
+</script></html>
